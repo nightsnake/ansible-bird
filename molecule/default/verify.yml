@@ -1,18 +1,32 @@
 ---
-# This is an example playbook to execute Ansible tests.
-
 - name: Verify
   hosts: all
+  gather_facts: true
   tasks:
-    - name: Check bird is running
-      command: pgrep -a bird
-      register: bird_proc
-      changed_when: false
-    - name: Verify BIRD daemon operation
-      command: birdc show status
-      register: bird_health
-      changed_when: false
-    - name: Check role functions
-      assert:
+    - name: Gather service facts
+      ansible.builtin.service_facts:
+
+    - name: Assert BIRD service is running
+      ansible.builtin.assert:
         that:
-          - "'Daemon is up and running' in bird_health.stdout"
+          - ansible_facts.services['bird.service'].state == 'running'
+
+    - name: Query BIRD daemon status
+      ansible.builtin.command: birdc show status
+      register: bird_status
+      changed_when: false
+
+    - name: Assert daemon is up and running
+      ansible.builtin.assert:
+        that:
+          - "'Daemon is up and running' in bird_status.stdout"
+
+    - name: Read BIRD configuration
+      ansible.builtin.slurp:
+        src: "{{ '/etc/bird.conf' if ansible_facts['os_family'] == 'RedHat' else '/etc/bird/bird.conf' }}"
+      register: bird_conf
+
+    - name: Assert router id is configured
+      ansible.builtin.assert:
+        that:
+          - "'router id' in (bird_conf.content | b64decode)"
