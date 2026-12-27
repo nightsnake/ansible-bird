@@ -13,8 +13,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# On the RHEL family (RHEL, Rocky, AlmaLinux, CentOS Stream) bird (2.x) is
-# provided by EPEL under the package name "bird".
+# On the RHEL family (RHEL, Rocky, AlmaLinux, CentOS Stream) bird is provided
+# by EPEL under the package name "bird" (BIRD 2.x on EPEL 8, BIRD 3.x on
+# EPEL 9).
 bird_packages:
   - bird
 
