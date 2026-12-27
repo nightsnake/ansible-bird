@@ -13,29 +13,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# can be bird or epel
-bird_package_source: bird
-
-# bird configurations are stored in /etc on RHEL instead of /etc/bird
-bird_conf_dir: /etc
-
-bird_keys: https://copr-be.cloud.fedoraproject.org/results/logan2211/bird/pubkey.gpg
-
-bird_yum_repo_url: https://copr-be.cloud.fedoraproject.org/results/logan2211/bird/epel-7-$basearch/
-bird_repo:
-  state: present
-  name: bird
-  description: COPR repository for BIRD packages on CentOS 7
-  baseurl: "{{ bird_yum_repo_url }}"
-  gpgkey: "{{ bird_keys }}"
-
-
-bird_required_packages:
-  - "{{ 'epel-release' if bird_package_source == 'epel' }}"
-
+# On the RHEL family (RHEL, Rocky, AlmaLinux, CentOS Stream) bird (2.x) is
+# provided by EPEL under the package name "bird".
 bird_packages:
   - bird
 
-# RHEL uses a combined systemd unit for bird/bird6 called "bird" which manages
-# both daemons.
-bird_ipv6_enabled: skip
+# The RHEL-family bird package stores its configuration directly in /etc.
+bird_conf_dir: /etc

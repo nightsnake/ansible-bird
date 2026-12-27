@@ -1,5 +1,5 @@
 ---
-# Copyright 2018, Logan Vig <logan2211@gmail.com>
+# Copyright 2016, Logan Vig <logan2211@gmail.com>
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -13,14 +13,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-## APT Cache Options
-cache_timeout: 600
+- name: Install EPEL release package
+  ansible.builtin.package:
+    name: epel-release
+    state: present
+  when: ansible_facts['os_family'] == 'RedHat'
 
-bird_required_packages: []
-
-bird1_packages:
-  - bird
-bird2_packages:
-  - bird2
-bird_packages: "{{ lookup('vars',
-  'bird' ~ bird_major_version ~ '_packages') }}"
+- name: Install BIRD packages
+  ansible.builtin.package:
+    name: "{{ bird_packages }}"
+    state: "{{ bird_package_state }}"

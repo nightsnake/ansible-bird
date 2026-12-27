@@ -13,18 +13,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-## APT Cache Options
-cache_timeout: 600
-
-bird_keys:
-  - key_name: 'bird'
-    url: http://bird.network.cz/debian/apt.key
-    hash_id: '4A7A714D'
-
-bird_apt_repo_url: http://bird.network.cz/debian/
-bird_repo:
-  repo: "deb {{ bird_apt_repo_url }} {{ ansible_distribution_release }} main"
-  state: "present"
-
+# bird2 is available from the official Debian archive and Ubuntu universe, so
+# no third-party repository or signing key is required.
 bird_packages:
-  - bird
+  - bird2
+
+bird_conf_dir: /etc/bird

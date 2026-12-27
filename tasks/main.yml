@@ -14,22 +14,16 @@
 # limitations under the License.
 
 - name: Gather variables for each operating system
-  include_vars: "{{ item }}"
-  with_first_found:
-    - "{{ ansible_distribution | lower }}-{{ ansible_distribution_version | lower }}.yml"
-    - "{{ ansible_distribution | lower }}-{{ ansible_distribution_major_version | lower }}.yml"
-    - "{{ ansible_os_family | lower }}-{{ ansible_distribution_major_version | lower }}.yml"
-    - "{{ ansible_distribution | lower }}.yml"
-    - "{{ ansible_os_family | lower }}.yml"
+  ansible.builtin.include_vars: "{{ ansible_facts['os_family'] | lower }}.yml"
   tags:
     - always
 
-- include_tasks: bird_install.yml
+- name: Install BIRD packages
+  ansible.builtin.import_tasks: install.yml
+  tags:
+    - bird-install
 
-- name: Gather updated network facts
-  setup:
-    gather_subset: '!all,network'
-  when:
-    - bird_gather_net_facts | bool
-
-- include: bird_post_install.yml
+- name: Configure BIRD
+  ansible.builtin.import_tasks: configure.yml
+  tags:
+    - bird-config

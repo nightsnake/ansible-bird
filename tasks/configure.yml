@@ -1,5 +1,5 @@
 ---
-# Copyright 2020, Logan Vig <logan2211@gmail.com>
+# Copyright 2016, Logan Vig <logan2211@gmail.com>
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -13,17 +13,21 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# CentOS 8 EPEL has bird2
-bird_major_version: 2
+- name: Drop BIRD configuration
+  ansible.builtin.template:
+    src: bird.conf.j2
+    dest: "{{ bird_config_file }}"
+    owner: root
+    group: root
+    mode: "0644"
+    validate: "bird -p -c %s"
+  notify: Restart bird
 
-# can be bird or epel
-bird_package_source: epel
+- name: Flush handlers
+  ansible.builtin.meta: flush_handlers
 
-# bird configurations are stored in /etc on RHEL instead of /etc/bird
-bird_conf_dir: /etc
-
-bird_required_packages:
-  - "{{ 'epel-release' if bird_package_source == 'epel' }}"
-
-bird_packages:
-  - bird
+- name: Enable and start BIRD service
+  ansible.builtin.service:
+    name: "{{ bird_service_name }}"
+    enabled: true
+    state: started

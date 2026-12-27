@@ -2,17 +2,17 @@
 
 router id {{ bird_router_id }};
 
-{% for include in item.includes %}
+{% for include in bird_includes %}
 include "{{ include }}";
 {% endfor -%}
 
-{% for name, filter in item.filters.items() %}
+{% for name, filter in bird_filters.items() %}
 filter {{ name }} {
   {{ filter | indent(2) -}}
 }
 {% endfor -%}
 
-{% for proto_type, protos in item.protocols.items() %}
+{% for proto_type, protos in bird_protocols.items() %}
 {% if protos is string %}
 protocol {{ proto_type }} {
   {{ protos | indent(2) -}}
@@ -24,4 +24,4 @@ protocol {{ proto_type }} {{ proto_name }} {
 }
 {% endfor %}
 {% endif %}
-{% endfor %}
+{% endfor -%}
